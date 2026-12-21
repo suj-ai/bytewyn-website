@@ -1,0 +1,365 @@
+/* Tokens, themes and motion come from the ByteWyn design system. Only site-level rules live here. */
+@import "../styles/bytewyn.css";
+
+/*
+ * Navy sections carry the design system's `dark` class, so cards, borders, text and focus rings
+ * inside them switch to the "on navy" tokens without separate styles.
+ */
+@theme {
+  --color-navy: #0b132b;
+  --color-sky: #93b8ff;
+  --color-ice: #dce8ff;
+  --color-mist: #c9d4ea;
+
+  --animate-rise: rise 1s var(--ease-out-expo) both;
+  --animate-settle: settle 0.9s var(--ease-out-expo) both;
+  --animate-drop: drop 0.6s var(--ease-emphasis) both;
+  --animate-draw: draw 1.2s var(--ease-out-expo) both;
+  --animate-travel: travel 2.3s var(--ease-in-out-snappy) infinite both;
+  --animate-marquee: marquee 70s linear infinite;
+  --animate-breathe: breathe 5s ease-in-out infinite;
+  --animate-blink: blink 1s steps(2) infinite;
+  --animate-beat: beat 1.6s var(--ease-in-out-snappy) infinite;
+
+  @keyframes rise {
+    from {
+      translate: 0 110%;
+    }
+  }
+  /* Moves without fading, so the text counts as painted from the first frame. */
+  @keyframes settle {
+    from {
+      translate: 0 16px;
+    }
+  }
+  @keyframes drop {
+    from {
+      translate: 0 -24px;
+      opacity: 0;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes travel {
+    0% {
+      transform: var(--from);
+      opacity: 0;
+    }
+    12%,
+    38% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      transform: var(--to);
+      opacity: 0;
+    }
+  }
+  @keyframes marquee {
+    to {
+      translate: -50% 0;
+    }
+  }
+  @keyframes breathe {
+    50% {
+      scale: var(--low, 0.5) 1;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes beat {
+    50% {
+      scale: 1.6;
+      opacity: 0.35;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-extrabold tracking-[-0.03em];
+  }
+  h1 {
+    @apply text-[2.5rem] leading-[1.06] sm:text-5xl lg:text-6xl;
+  }
+  h2 {
+    @apply text-3xl leading-[1.1] sm:text-4xl lg:text-5xl;
+  }
+  h3 {
+    @apply text-xl font-bold tracking-[-0.02em];
+  }
+}
+
+@utility shell {
+  @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10;
+}
+
+/* Mono caps label from the brand guidelines. */
+@utility label-mono {
+  @apply font-mono text-[11px] font-bold tracking-[0.07em] uppercase;
+}
+
+@utility text-link-inline {
+  @apply font-medium text-link underline underline-offset-4 hover:text-foreground;
+}
+
+@utility bg-brand-grid {
+  --line: rgb(10 88 245 / 0.07);
+  &:is(.dark *) {
+    --line: rgb(147 184 255 / 0.06);
+  }
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@utility bg-brand-dots {
+  background-image: radial-gradient(rgb(11 19 43 / 0.12) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* For text on a card. The fill is painted over the stroke, which hides where the glyph contours overlap. */
+@utility text-outline {
+  color: var(--card);
+  -webkit-text-stroke: 3px var(--foreground);
+  paint-order: stroke fill;
+}
+
+@layer components {
+  :lang(ta) {
+    font-family: var(--font-tamil), var(--font-body);
+  }
+  :lang(hi) {
+    font-family: var(--font-devanagari), var(--font-body);
+  }
+
+  /*
+   * Scroll reveals. Content is visible by default. RevealObserver adds `data-waiting` to what is
+   * still below the fold and removes it on arrival, so nothing depends on JavaScript to be seen.
+   */
+  [data-reveal] {
+    transition:
+      opacity 0.8s var(--ease-out-expo) var(--delay, 0ms),
+      translate 0.8s var(--ease-out-expo) var(--delay, 0ms);
+  }
+  .reveal-draw {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 1.6s var(--ease-out-expo) 0.2s;
+  }
+  .reveal-grow {
+    transform-origin: bottom;
+    transition: scale 0.6s var(--ease-out-expo) calc(var(--i, 0) * 40ms);
+  }
+  @media screen {
+    [data-waiting] {
+      opacity: 0;
+      translate: 0 28px;
+    }
+    [data-waiting] .reveal-draw {
+      stroke-dashoffset: 1;
+    }
+    [data-waiting] .reveal-grow {
+      scale: 1 0.1;
+    }
+  }
+
+  /* The slider thumb is the brand's byte with its offset layer. */
+  .byte-range {
+    @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-skeleton;
+    &::-webkit-slider-thumb {
+      @apply size-5 cursor-grab appearance-none rounded-[6px] bg-cobalt-500;
+      box-shadow: 3px 3px 0 var(--brand-sky);
+    }
+    &::-webkit-slider-thumb:active {
+      @apply cursor-grabbing;
+    }
+    &::-moz-range-thumb {
+      @apply size-5 rounded-[6px] border-0 bg-cobalt-500;
+      box-shadow: 3px 3px 0 var(--brand-sky);
+    }
+  }
+
+  /*
+   * Measuring ruler on cards (components/ruler.tsx). `--on` goes from 0 to 1 when its card is
+   * hovered, focused or active: the ticks darken, the fill measures out and the reading appears.
+   * Touch screens cannot hover, so they show the measured state from the start.
+   */
+  .ruler {
+    --tick: var(--muted-foreground);
+    --fill: var(--color-cobalt-500);
+    display: grid;
+    gap: 8px;
+    &[data-tone="light"] {
+      --tick: var(--color-ice);
+      --fill: white;
+    }
+  }
+  @media (hover: hover) {
+    .group:hover .ruler {
+      --on: 1;
+    }
+  }
+  @media (hover: none) {
+    .ruler {
+      --on: 1;
+    }
+  }
+  .group:focus-within .ruler,
+  .group[data-active="true"] .ruler {
+    --on: 1;
+  }
+  .ruler-scale {
+    position: relative;
+    display: block;
+    height: 9px;
+    color: color-mix(in oklab, var(--tick) calc(25% + var(--on, 0) * 45%), transparent);
+    border-right: 1px solid currentColor;
+    background-image:
+      repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px calc(100% / var(--units))),
+      repeating-linear-gradient(
+        to right,
+        currentColor 0 1px,
+        transparent 1px calc(100% / var(--units) / var(--minor))
+      );
+    background-size:
+      100% 9px,
+      100% 4px;
+    background-position: left bottom;
+    background-repeat: no-repeat;
+    transition: color 0.4s var(--ease-out-quint);
+    /* The measured length. */
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -3px;
+      width: calc(var(--value) / var(--units) * 100%);
+      height: 2px;
+      border-radius: 1px;
+      background: var(--fill);
+      transform-origin: left;
+      scale: var(--on, 0) 1;
+      transition: scale 0.8s var(--ease-out-quint);
+    }
+    /* The marker that rides the end of the fill. */
+    &::before {
+      content: "";
+      position: absolute;
+      left: calc(var(--value) / var(--units) * var(--on, 0) * 100% - 4px);
+      bottom: -6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--fill);
+      box-shadow: 2px 2px 0 var(--color-sky);
+      scale: var(--on, 0);
+      transition:
+        scale 0.3s var(--ease-emphasis),
+        left 0.8s var(--ease-out-quint);
+    }
+  }
+  .ruler-reading {
+    @apply font-mono text-[11px] font-bold tracking-[0.05em] uppercase;
+    color: var(--fill);
+    opacity: var(--on, 0);
+    translate: calc((1 - var(--on, 0)) * -8px) 0;
+    transition:
+      opacity 0.4s var(--ease-out-quint) calc(var(--on, 0) * 0.3s),
+      translate 0.4s var(--ease-out-quint) calc(var(--on, 0) * 0.3s);
+  }
+
+  /* Native disclosure, so closed answers are still in the HTML. */
+  .disclosure > summary {
+    @apply cursor-pointer list-none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+  .disclosure[open] > :not(summary) {
+    animation: bw-acc-in var(--duration-overlay) var(--ease-out-quint) both;
+  }
+
+  /* The header gains its background and hairline once the page scrolls, so the hero shows through at the top. Without support they are always there. */
+  @supports (animation-timeline: scroll()) {
+    .scroll-hairline {
+      animation: hairline linear both;
+      animation-timeline: scroll();
+      animation-range: 0 12px;
+    }
+  }
+
+  /* Blog article body, rendered from MDX. */
+  .article {
+    @apply text-lg leading-8;
+    > * + * {
+      @apply mt-5;
+    }
+    h2 {
+      @apply mt-12 text-2xl sm:text-3xl;
+    }
+    h3 {
+      @apply mt-8;
+    }
+    ul,
+    ol {
+      @apply space-y-2 pl-6;
+    }
+    ul {
+      @apply list-disc marker:text-cobalt-500;
+    }
+    ol {
+      @apply list-decimal;
+    }
+    a {
+      @apply text-link-inline;
+    }
+    code {
+      @apply rounded-sm bg-cobalt-50 px-1.5 py-0.5 font-mono text-[0.85em];
+    }
+    table {
+      @apply w-full text-left text-base tabular-nums;
+    }
+    th {
+      @apply border-b-2 border-navy py-2 pr-4 font-semibold;
+    }
+    td {
+      @apply border-b py-2 pr-4;
+    }
+    pre {
+      @apply overflow-x-auto rounded-xl bg-navy p-5 text-base text-white;
+      code {
+        @apply bg-transparent p-0;
+      }
+    }
+  }
+}
+
+@keyframes hairline {
+  from {
+    border-color: transparent;
+    background-color: transparent;
+    backdrop-filter: none;
+  }
+}
+
+/* Delays would otherwise hold content back even though the animations themselves are instant. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

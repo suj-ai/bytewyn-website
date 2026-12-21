@@ -1,0 +1,47 @@
+export const meta = {
+  title: "What Is Temperature in AI? How Models Pick the Next Word",
+  description:
+    "Temperature controls how much chance a language model uses when it picks the next word. See how it works, with a worked example and settings to try.",
+  published: "2026-12-20",
+  updated: "2026-12-20",
+  author: "ByteWyn Academy",
+  draft: true,
+};
+
+Temperature is a setting that controls how random a language model is when it chooses its next word. A low temperature makes the model stick to its most likely choice. A high temperature gives less likely words a better chance.
+
+## How a model chooses the next word
+
+A language model writes one token at a time. A token is a word or a piece of one. At each step the model:
+
+1. Gives every token in its vocabulary a score.
+2. Turns those scores into probabilities with a function called softmax.
+3. Picks one token according to those probabilities.
+
+Temperature acts between the first two steps. Every score is divided by the temperature before softmax runs.
+
+## A worked example
+
+Suppose the text so far is "the cat sat on the", and three words have the scores mat 3, sofa 2 and moon 1.
+
+| Temperature | mat | sofa | moon |
+| --- | --- | --- | --- |
+| 0.5 | 87% | 12% | 2% |
+| 1 | 67% | 24% | 9% |
+| 2 | 51% | 31% | 19% |
+
+At 0.5 the model says "mat" almost every time. At 2 it says "moon" about one time in five. The scores never changed, only how sharply the model favours the highest one.
+
+## Which temperature should you use?
+
+- **Near 0** for tasks with one right answer, such as pulling a date out of an email or writing a database query.
+- **Around 1** for general writing and conversation.
+- **Above 1** for brainstorming, where an unusual answer is useful and a wrong one costs little.
+
+The allowed range and the default differ between AI providers, and some models do not let you change the setting, so check the documentation for the one you use.
+
+## Does a low temperature stop a model making things up?
+
+No. Temperature changes how the model picks from its options. If the most likely word is wrong, a low temperature makes the model choose that wrong word more consistently. Checking facts against a reliable source is still your job.
+
+Working with model settings like this one is part of [our AI programme for colleges](/ai-programme).
